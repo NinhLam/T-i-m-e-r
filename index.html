@@ -1,48 +1,139 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clock</title>
+    <title>Digital Neon Clock</title>
+    <!-- Nhúng font số điện tử hiện đại Orbitron từ Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #0a192f 0%, #020617 100%);
+            font-family: 'Roboto', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Thẻ hiển thị phong cách kính mờ phát sáng (Glassmorphism) */
+        .clock-card {
+            background: rgba(3, 174, 210, 0.04);
+            border: 1px solid rgba(3, 174, 210, 0.3);
+            border-radius: 20px;
+            padding: 30px 50px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 0 25px rgba(3, 174, 210, 0.25),
+                        inset 0 0 15px rgba(3, 174, 210, 0.1);
+            text-align: center;
+            user-select: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .clock-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px rgba(3, 174, 210, 0.4),
+                        inset 0 0 20px rgba(3, 174, 210, 0.2);
+        }
+
+        /* Ngày tháng năm */
+        .date-display {
+            color: #8892b0;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* Đồng hồ hiển thị chính */
+        .time-display {
+            font-family: 'Orbitron', monospace;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #03AED2;
+            text-shadow: 0 0 10px rgba(3, 174, 210, 0.8),
+                         0 0 25px rgba(3, 174, 210, 0.5),
+                         0 0 50px rgba(3, 174, 210, 0.3);
+            letter-spacing: 4px;
+            font-variant-numeric: tabular-nums; /* Giữ cố định bề rộng số, chống rung */
+        }
+
+        /* Hiệu ứng nhấp nháy cho dấu hai chấm phân cách */
+        .colon {
+            display: inline-block;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.2; }
+        }
+
+        /* Định dạng responsive cho điện thoại */
+        @media (max-width: 600px) {
+            .clock-card {
+                padding: 25px 30px;
+            }
+            .time-display {
+                font-size: 2.6rem;
+            }
+            .date-display {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
 </head>
-<style>
-    body{
-        width: 100%;
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: #000;
-        font-family: sans-serif;
-    }
-
-    .card {
-        padding: 4px 30px;
-        align-items: center;
-        box-shadow: 0px 0px 8px #03AED2;
-        border-radius: 8px;
-    }
-
-    .card h1 {
-        color: #03AED2;
-    }
-</style>
 <body>
-    <div class="container">
-        <div class="card">
-            <h1 class="board">00:00:00</h1>
+
+    <div class="clock-card">
+        <div class="date-display" id="date">Đang tải...</div>
+        <div class="time-display">
+            <span id="hours">00</span><span class="colon">:</span><span id="minutes">00</span><span class="colon">:</span><span id="seconds">00</span>
         </div>
     </div>
-</body>
-<script>
-    setInterval(() => {
-        const time = new Date()
-        const hour = String(time.getHours()).padStart(2, '0')
-        const minute = String(time.getMinutes()).padStart(2, '0')
-        const second = String(time.getSeconds()).padStart(2, '0')
-        const clock = hour + ':' + minute + ':' + second
 
-        document.querySelector('.board').textContent = clock
-    }, 1000)
-</script>
+    <script>
+        // 1. Cache sẵn các phần tử DOM ra ngoài (tránh query lại mỗi giây)
+        const elHours = document.getElementById('hours');
+        const elMinutes = document.getElementById('minutes');
+        const elSeconds = document.getElementById('seconds');
+        const elDate = document.getElementById('date');
+
+        const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+        function updateClock() {
+            const now = new Date();
+
+            // Cập nhật Giờ - Phút - Giây
+            elHours.textContent = String(now.getHours()).padStart(2, '0');
+            elMinutes.textContent = String(now.getMinutes()).padStart(2, '0');
+            elSeconds.textContent = String(now.getSeconds()).padStart(2, '0');
+
+            // Cập nhật Thứ, Ngày Tháng Năm
+            const dayName = daysOfWeek[now.getDay()];
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            elDate.textContent = `${dayName}, ${day}/${month}/${year}`;
+        }
+
+        // 2. Chạy ngay lập tức 1 lần để không bị trễ 1 giây đầu tiên
+        updateClock();
+
+        // 3. Cập nhật đều đặn mỗi 1000ms
+        setInterval(updateClock, 1000);
+    </script>
+</body>
 </html>
